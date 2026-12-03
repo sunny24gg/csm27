@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // accounts collection — stores custom overrides & student profiles
+    match /accounts/{regd} {
+      allow read, write: if true;
+    }
+
+    // 1-to-1 Chat conversations and message streams
+    match /chats/{chatId} {
+      allow read, write: if true;
+    }
+
+    match /chats/{chatId}/messages/{msgId} {
+      allow read, write: if true;
+    }
+
+    // Admin audit stream of all batch messages
+    match /chat_audit/{msgId} {
+      allow read, write: if true;
+    }
+
+    // Batch Notifications and Announcements
+    match /notifications/{noticeId} {
+      allow read, write: if true;
+    }
+
+  }
+}

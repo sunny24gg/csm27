@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSM 2K23-27 | Four Years of Stories, One Unforgettable Batch</title>
+  <meta name="description" content="CSM 2K23-27 batch website — MVGR Department of Data Engineering. Four years of stories, one unforgettable batch." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Firebase Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app":       "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+        "firebase/analytics": "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+      }
+    }
+  </script>
+
+  <!-- Auth Session Check: Protect batch portal -->
+  <script>
+    (function() {
+      try {
+        var user = localStorage.getItem('csm_batch_session_user') || sessionStorage.getItem('csm_batch_session_user');
+        if (!user) {
+          window.location.replace('login.html');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ===== SECTION 1 : HOME ===== -->
+  <section class="home-section" id="home">
+    <!-- Logged In User Status Bar -->
+    <div class="auth-user-bar" id="auth-user-bar">
+      <div class="auth-user-pill">
+        <span class="auth-user-dot"></span>
+        <span class="auth-user-name" id="auth-user-name">Welcome</span>
+        <a href="texthurt.html" class="auth-chat-btn" id="auth-game-btn" title="Play TEXT HURT Multiplayer Game">🎮 Text Hurt</a>
+        <a href="chat.html" class="auth-chat-btn" id="auth-chat-btn" title="Open Classmate Messages">💬 Messages</a>
+        <a href="admin.html" class="auth-admin-btn" id="auth-admin-btn" style="display:none;" title="Open Batch Administrator Console">🛡️ Admin Panel</a>
+        <a href="profile.html" class="auth-profile-btn" id="auth-profile-btn" title="View &amp; Edit Profile">👤 My Profile</a>
+        <button type="button" class="auth-logout-btn" id="auth-logout-btn" title="Sign out of portal">Log Out</button>
+      </div>
+    </div>
+
+    <!-- Background college building image -->
+    <div class="home-bg">
+      <img src="assets/HOME-PAGE/DE-block.png" alt="DAVA Engineering College" class="home-bg-img" />
+      <div class="home-overlay"></div>
+    </div>
+
+    <!-- Top logos bar -->
+    <div class="home-topbar">
+      <img src="assets/HOME-PAGE/MVGR-logo.png" alt="MANSAS Logo" class="logo-left" />
+      <img src="assets/HOME-PAGE/csm-logo.png"  alt="CSM Logo"    class="logo-center" />
+      <img src="assets/HOME-PAGE/DE-LOGO.png"   alt="Department of Data Engineering" class="logo-right" />
+    </div>
+
+    <!-- Banner pill — "Four Years of Stories, One Unforgettable Batch" -->
+    <div class="home-banner-wrap">
+      <img src="assets/HOME-PAGE/line of batch.png" alt="Four Years of Stories, One Unforgettable Batch" class="home-banner-img" />
+    </div>
+
+    <!-- Big "CSM 2K23-27" layered text (bg + fg stacked) -->
+    <div class="home-hero-text">
+      <img src="assets/HOME-PAGE/CSM 2K23-27 bg.png" alt="" class="hero-bg-txt" aria-hidden="true" />
+      <img src="assets/HOME-PAGE/CSM 2K23-27 fg.png" alt="CSM 2K23-27" class="hero-fg-txt" />
+    </div>
+  </section>
+
+  <!-- ===== SECTION 1.5 : BATCH NOTICE (SHOWN ONLY WHEN ADMIN POSTS) ===== -->
+  <section class="notice-wall-section" id="notice-wall" style="display:none;">
+    <div class="notice-wall-container">
+      <div class="notice-wall-card" style="flex-direction:column;align-items:stretch;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div class="notice-badge-wrap">
+            <span class="notice-pulse-dot"></span>
+            <span class="notice-badge-title">📢 BATCH NOTICE</span>
+          </div>
+          <span class="notice-count-chip" id="main-notice-count" style="display:none;">0</span>
+        </div>
+        <div id="main-notices-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2 : ABOUT ===== -->
+  <section class="about-section" id="about">
+
+    <!-- Top row: "MEET IN 25-09-2K23"  (left)   "LEAVEING IN 2K27" (right) -->
+    <div class="about-dates">
+      <span class="date-left">MEET IN 25-09-2K23</span>
+      <span class="date-right">LEAVEING IN 2K27</span>
+    </div>
+
+    <!-- Road map — single image spanning full width (the 8-node circuit frame) -->
+    <div class="roadmap-wrap">
+      <img src="assets/Section-2/road map.png" alt="CSM 2K23-27 Road Map" class="roadmap-img" />
+    </div>
+
+    <!-- Drive link — DRIVE LINK.png is the entire button image, wrapped in an <a> -->
+    <div class="drive-link-wrap">
+      <a href="https://drive.google.com/drive/folders/1LRs6T3XmqyDKKXtTkZJn08GnEmGiV9fn?usp=drive_link"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="drive-link-btn"
+         id="drive-link-btn">
+        <img src="assets/Section-2/DRIVE LINK.png"
+             alt="Drive link — CSM 2K23-27 batch photos"
+             class="drive-link-img" />
+      </a>
+    </div>
+
+    <!-- Quote text exactly as in reference -->
+    <div class="about-quote">
+      <p>"Different paths, one shared algorithm. Through every error and every success, we grew together. To the friends who became family in the halls of CSM."</p>
+    </div>
+
+  </section>
+
+  <!-- ===== SECTION 2.5 : THEATER SCREEN ===== -->
+  <section class="theater-section" id="theater">
+    <!-- Ambient Theater Lighting & Projector Beams -->
+    <div class="theater-ambient-glow"></div>
+    <div class="theater-projector-beam beam-left"></div>
+    <div class="theater-projector-beam beam-right"></div>
+    <div class="theater-projector-center"></div>
+
+    <div class="theater-container">
+      <!-- Cinema Top Header / Marquee -->
+      <div class="theater-marquee">
+        <div class="marquee-badge">
+          <span class="marquee-badge-dot"></span>
+          <span>CSM PREMIERE THEATER</span>
+        </div>
+        <h2 class="theater-title">Batch Memories on Big Screen</h2>
+        <p class="theater-subtitle">Relive the unforgettable moments, laughter, and milestones of CSM 2K23-27</p>
+
+        <!-- Video Selection Switcher -->
+        <div class="theater-video-tabs" role="tablist" aria-label="Select Video">
+          <button type="button" class="video-tab-btn active" id="tab-class-video" data-video="assets/csm.mp4" data-badge="&#127916; OFFICIAL BATCH FILM" data-title="CSM 4K CINEMA &bull; CLASS VIDEO" data-btn-text="WATCH CLASS VIDEO" role="tab" aria-selected="true">
+            <span class="tab-icon">🎬</span>
+            <span class="tab-label">Class Video</span>
+          </button>
+          <button type="button" class="video-tab-btn" id="tab-memes-video" data-video="assets/memes.mp4" data-badge="🔥 CLASS MEMES &amp; BLOOPERS" data-title="CSM 4K CINEMA &bull; MEMES VIDEO" data-btn-text="WATCH MEMES VIDEO" role="tab" aria-selected="false">
+            <span class="tab-icon">😂</span>
+            <span class="tab-label">Memes Video</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theater Stage Frame with Curtains & Screen -->
+      <div class="theater-stage">
+        <!-- Top Valance / Drape Crown -->
+        <div class="stage-valance">
+          <div class="valance-fringe"></div>
+        </div>
+
+        <!-- Left & Right Curtains -->
+        <div class="stage-curtain curtain-left"></div>
+        <div class="stage-curtain curtain-right"></div>
+
+        <!-- Cinema Screen Unit -->
+        <div class="theater-screen-frame" id="theater-screen-frame">
+          <div class="screen-bezel">
+            <!-- Screen Header Bar (Cinema Display Details) -->
+            <div class="screen-status-bar">
+              <div class="screen-status-left">
+                <span class="rec-dot"></span>
+                <span class="rec-text" id="screen-rec-text">CSM 4K CINEMA &bull; CLASS VIDEO</span>
+              </div>
+              <div class="screen-mode-controls">
+                <button class="theater-mode-btn" id="theater-mode-btn" type="button" title="Toggle Cinema Hall Lighting">
+                  <svg class="mode-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                  </svg>
+                  <span class="btn-text" id="theater-mode-text">Lights: ON</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Video Wrapper -->
+            <div class="theater-video-wrap" id="theater-video-wrap">
+              <video 
+                id="csm-theater-video" 
+                class="theater-video" 
+                src="assets/csm.mp4" 
+                controls 
+                preload="metadata" 
+                playsinline>
+                Your browser does not support the video tag.
+              </video>
+
+              <!-- Ambient Video Screen Glow Backlight -->
+              <div class="video-ambient-glow" id="video-ambient-glow"></div>
+
+              <!-- Custom Center Play Button Overlay -->
+              <button class="screen-play-overlay" id="screen-play-overlay" type="button" aria-label="Play CSM Premiere Video">
+                <div class="play-pulse-ring"></div>
+                <div class="play-icon-circle">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="7 4 19 12 7 20 7 4"></polygon>
+                  </svg>
+                </div>
+                <span class="play-overlay-text">WATCH CLASS VIDEO</span>
+              </button>
+            </div>
+
+            <!-- Cinema Sound / Status Footer Bar -->
+            <div class="screen-subbar">
+              <span class="screen-audio-badge">DOLBY SURROUND &bull; 4K CINEMA SCREEN</span>
+              <span class="screen-duration-badge" id="screen-video-badge">&#127916; OFFICIAL BATCH FILM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theater Stage Floor & Reflection -->
+        <div class="theater-stage-floor">
+          <div class="stage-reflection"></div>
+          <div class="stage-footlights">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Theater Seating Silhouettes -->
+        <div class="theater-seats-silhouette" aria-hidden="true">
+          <div class="seat-row">
+            <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+            <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+            <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+            <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+            <span class="seat"></span><span class="seat"></span><span class="seat"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2.8 : BATCH GAME — TEXT HURT ===== -->
+  <section class="texthurt-banner-section" id="games">
+    <div class="texthurt-banner-card">
+      <div class="texthurt-banner-left">
+        <div class="texthurt-badge">🎮 MULTIPLAYER BATCH GAME</div>
+        <h2 class="texthurt-banner-title">TEXT HURT</h2>
+        <p class="texthurt-banner-tag">Think it. Hint it. Guess it!</p>
+        <p class="texthurt-banner-desc">
+          Play with 2+ classmates in real time! One player secretly locks a word or phrase and gives hints — the first to guess right earns 1 point before the turn passes.
+        </p>
+      </div>
+      <div class="texthurt-banner-right">
+        <a href="texthurt.html" class="texthurt-play-btn">
+          <span>Play TEXT HURT</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3 : SEARCH BAR ===== -->
+  <section class="search-section" id="search">
+    <p class="search-heading">Find Your Classmate</p>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search by name or roll number…" aria-label="Search students" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4 : STUDENTS GRID ===== -->
+  <section class="students-section" id="students">
+    <div class="students-section-header">
+      <span class="students-section-title">CSM 2K23-27 &mdash; Our Batch</span>
+    </div>
+    <div class="students-grid" id="students-grid">
+      <!-- Cards injected by script.js -->
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5 : STAFF ===== -->
+  <section class="staff-section" id="staff">
+    <div class="staff-grid">
+      <div class="staff-card">
+        <div class="staff-img-wrap">
+          <img src="assets/data/Sushma.png" alt="Sushma" />
+        </div>
+        <div class="staff-name">Sushma Mam</div>
+      </div>
+      <div class="staff-card">
+        <div class="staff-img-wrap">
+          <img src="assets/data/Jyothi.png" alt="Jyothi" />
+        </div>
+        <div class="staff-name">Jyothi Mam</div>
+      </div>
+      <div class="staff-card">
+        <div class="staff-img-wrap">
+          <img src="assets/data/sowjanya.png" alt="sowjanya" />
+        </div>
+        <div class="staff-name">sowjanya Mam</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 6 : FOOTER ===== -->
+  <footer class="footer-section" id="footer">
+    <div class="footer-inner">
+      <div class="footer-copy">
+        <span>&#169; ALL RIGHTS REVSIVED FROM CSM 2023-27 batch, MVGR.DE.CSM.</span>
+      </div>
+      <div class="footer-made">
+        <span class="made-label">MADE BY...</span>
+        <div class="footer-avatar">
+          <img src="assets/data/made by.jpeg" alt="Made By" />
+        </div>
+        <span class="made-helped">........HELPED BY</span>
+        <div class="footer-avatar">
+          <img src="assets/data/help by.jpeg" alt="Helped By" />
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== ID CARD MODAL ===== -->
+  <div class="idcard-overlay" id="idcard-overlay" role="dialog" aria-modal="true" aria-label="Student ID Card">
+    <div class="idcard-modal" id="idcard-modal">
+
+      <!-- Close button -->
+      <button class="idcard-close" id="idcard-close" aria-label="Close ID card">&times;</button>
+
+      <!-- ── CARD ── -->
+      <div class="idcard">
+
+        <!-- Header: MVGR logo | MVGR title | DE logo -->
+        <div class="idcard-header">
+          <img src="assets/id card/MVGR-logo.png" alt="MANSAS" class="idc-logo-left" />
+          <div class="idcard-title">
+            <span class="idc-mvgr">MVGR</span>
+            <span class="idc-college">COLLEGE OF ENGINEERING(A)</span>
+            <span class="idc-address">Vizianagaram-535005.ph.08922-241732</span>
+          </div>
+          <img src="assets/id card/DE-LOGO.png" alt="Data Engineering" class="idc-logo-right" />
+        </div>
+
+        <!-- Divider line -->
+        <div class="idcard-divider"></div>
+
+        <!-- Photo area -->
+        <div class="idcard-photo-wrap">
+          <img id="idcard-photo" src="" alt="Student Photo" class="idcard-photo" />
+        </div>
+
+        <!-- Student info -->
+        <div class="idcard-info">
+          <div class="idc-name" id="idcard-name">NAME</div>
+          <div class="idc-regd-wrap">
+            <img id="idcard-widget" src="" alt="" class="idcard-widget-img" style="display: none;" />
+            <div class="idc-regd" id="idcard-regd">Regd number</div>
+          </div>
+        </div>
+
+        <!-- Footer bar: CSM logo (center) + actions (right) -->
+        <div class="idcard-footer">
+          <img src="assets/HOME-PAGE/csm-logo.png" alt="CSM Logo" class="idcard-csm-logo" />
+          <div class="idc-actions-group">
+            <button class="idc-action-btn idc-msg-btn" id="idcard-msg-btn" aria-label="Send direct message" title="Chat with this classmate">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+            <button class="idc-action-btn idc-phone-btn" id="idcard-phone-btn" aria-label="Call student">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2.2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2
+                         A19.79 19.79 0 0 1 3.08 4.18
+                         2 2 0 0 1 5.09 2h3a2 2 0 0 1 2 1.72
+                         c.13 1 .38 1.97.74 2.9a2 2 0 0 1-.45 2.11
+                         L9.09 9.91a16 16 0 0 0 6 6l1.18-1.18
+                         a2 2 0 0 1 2.11-.45c.93.36 1.9.61 2.9.74
+                         A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /.idcard -->
+    </div><!-- /.idcard-modal -->
+  </div><!-- /.idcard-overlay -->
+
+  <!-- ============================================================
+       CSM BATCH MESSENGER — WhatsApp-Style
+       ============================================================ -->
+  <div class="wa-overlay" id="chat-overlay" role="dialog" aria-modal="true" style="display:none;">
+    <div class="wa-app" id="chat-modal">
+
+      <!-- ══ LEFT PANEL: Contacts / Chats List ══ -->
+      <div class="wa-left" id="chat-sidebar">
+
+        <!-- Left Header -->
+        <div class="wa-left-header">
+          <div class="wa-left-header-top">
+            <div class="wa-left-profile">
+              <img id="wa-my-avatar" src="assets/HOME-PAGE/csm-logo.png" alt="Me" class="wa-avatar-sm" />
+              <span id="wa-my-name" class="wa-my-name">You</span>
+            </div>
+            <div class="wa-left-actions">
+              <a href="chat.html" class="wa-icon-btn" title="Open Full Screen Messenger" aria-label="Open Full Chat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+              <button class="wa-icon-btn" id="chat-sidebar-close" title="Close Messenger" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+          <!-- Search -->
+          <div class="wa-search-bar">
+            <div class="wa-search-inner">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="chat-search-input" placeholder="Search or start new chat" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Contacts List -->
+        <div class="wa-contacts-list" id="chat-contacts-list">
+          <!-- Populated by JS -->
+        </div>
+
+      </div><!-- /.wa-left -->
+
+      <!-- ══ RIGHT PANEL: Active Conversation ══ -->
+      <div class="wa-right" id="chat-main">
+
+        <!-- EMPTY STATE (shown when no chat selected) -->
+        <div class="wa-empty-state" id="chat-empty-state">
+          <div class="wa-empty-illustration">
+            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </div>
+          <h2>CSM Batch Messenger</h2>
+          <p>Select a classmate from the left to open a 1-to-1 chat.<br/>Messages are private, secured and stored in Firebase.</p>
+          <div class="wa-empty-lock">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C8.676 1 6 3.676 6 7v1H4v15h16V8h-2V7c0-3.324-2.676-6-6-6zm0 2c2.276 0 4 1.724 4 4v1H8V7c0-2.276 1.724-4 4-4zm0 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>
+            End-to-end secured with Firebase
+          </div>
+        </div>
+
+        <!-- ACTIVE CONVERSATION -->
+        <div class="wa-conversation" id="chat-conversation-panel" style="display:none;">
+
+          <!-- Chat Header -->
+          <header class="wa-chat-header">
+            <button class="wa-back-btn" id="chat-back-btn" title="Back" aria-label="Back to contacts">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="wa-chat-header-avatar-wrap">
+              <img id="chat-recipient-avatar" src="assets/HOME-PAGE/csm-logo.png" alt="" class="wa-avatar-md" />
+            </div>
+            <div class="wa-chat-header-info">
+              <h4 id="chat-recipient-name">Classmate</h4>
+              <span id="chat-recipient-regd" class="wa-chat-header-sub">23331A42xx &bull; Direct Chat</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="wa-icon-btn" id="chat-popout-btn" title="Open Full Chat Window" aria-label="Pop out chat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </button>
+              <button class="wa-icon-btn" id="chat-main-close" title="Close" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Messages Area (WhatsApp wallpaper background) -->
+          <div class="wa-messages-area" id="chat-messages-stream">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Input Footer -->
+          <div class="wa-input-footer" id="chat-input-form">
+            <button class="wa-emoji-btn" id="wa-emoji-btn" title="Emoji" type="button" aria-label="Insert emoji">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+            <input
+              type="text"
+              id="chat-message-input"
+              class="wa-message-input"
+              placeholder="Type a message"
+              autocomplete="off"
+              maxlength="1000"
+            />
+            <button class="wa-send-btn" id="chat-send-btn" type="button" aria-label="Send" title="Send (Enter)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </div>
+
+          <!-- Simple Emoji Picker Popover -->
+          <div class="wa-emoji-picker" id="wa-emoji-picker" style="display:none;">
+            <div class="wa-emoji-grid" id="wa-emoji-grid"></div>
+          </div>
+
+        </div><!-- /.wa-conversation -->
+
+      </div><!-- /.wa-right -->
+
+    </div><!-- /.wa-app -->
+  </div><!-- /.wa-overlay -->
+
+  <a href="chat.html" class="floating-chat-launcher" id="floating-chat-launcher" aria-label="Open Batch Messages" title="Open Classmate Messenger">
+    <div class="floating-chat-icon-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span class="floating-chat-pulse"></span>
+    </div>
+    <span class="floating-chat-label">Chat</span>
+  </a>
+
+  <!-- Firebase SDK + Firestore Sync + 1-to-1 Chat -->
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="firebase-db.js"></script>
+  <script type="module" src="chat.js"></script>
+  <script src="accounts.js"></script>
+  <script src="script.js" defer></script>
+
+  <!-- Admin-Only Batch Notice Wall Sync (Visible to All Classmates) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const fbCfg = {
+      apiKey: "AIzaSyB0Gd1MCcDmvAlgAqmXn9JXeHOyK4wm96E",
+      authDomain: "class2327.firebaseapp.com",
+      projectId: "class2327",
+      storageBucket: "class2327.firebasestorage.app",
+      messagingSenderId: "720683957716",
+      appId: "1:720683957716:web:dfe57e2b8865a0f0e9ea41"
+    };
+    const app = getApps().length === 0 ? initializeApp(fbCfg) : getApps()[0];
+    const db = getFirestore(app);
+    const STORAGE_KEY = 'csm_batch_notices';
+    const LEGACY_IDS = new Set(['notif_welcome', 'notif_project', 'notif_chat', 'notif_drive']);
+
+    let notices = [];
+    try {
+      const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(cached)) notices = cached.filter(n => n && n.title && !LEGACY_IDS.has(n.id));
+    } catch (e) {}
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function renderNoticeWall() {
+      const wall = document.getElementById('notice-wall');
+      const listEl = document.getElementById('main-notices-list');
+      const countEl = document.getElementById('main-notice-count');
+      if (!wall || !listEl) return;
+
+      if (!notices.length) {
+        wall.style.display = 'none';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      wall.style.display = 'block';
+      if (countEl) {
+        countEl.textContent = notices.length;
+        countEl.style.display = 'inline-block';
+      }
+
+      listEl.innerHTML = notices.map(item => `
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:rgba(255,255,255,0.03);border:1px solid ${item.urgent ? 'rgba(239,68,68,0.55)' : 'rgba(245,158,11,0.22)'};border-radius:12px;padding:10px 14px;">
+          <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
+            <span class="notice-category-tag" style="margin-top:2px;">${esc(item.category || 'NOTICE')}</span>
+            ${item.urgent ? '<span style="font-size:0.68rem;font-weight:800;color:#FCA5A5;background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.45);padding:2px 7px;border-radius:6px;flex-shrink:0;margin-top:2px;">🔥 URGENT</span>' : ''}
+            <div style="min-width:0;flex:1;">
+              <div style="font-family:Outfit,sans-serif;font-size:0.94rem;font-weight:700;color:#FFF2D6;">${esc(item.icon || '📢')} ${esc(item.title)}</div>
+              ${item.message ? `<div style="font-family:Outfit,sans-serif;font-size:0.84rem;color:#C8B4A0;margin-top:2px;line-height:1.45;">${esc(item.message)}</div>` : ''}
+            </div>
+          </div>
+          <span class="notice-time-ago" style="white-space:nowrap;">${esc(item.timeFormatted || '')}</span>
+        </div>
+      `).join('');
+    }
+
+    renderNoticeWall();
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        try {
+          const parsed = JSON.parse(e.newValue || '[]');
+          notices = Array.isArray(parsed) ? parsed.filter(n => n && n.title && !LEGACY_IDS.has(n.id)) : [];
+          renderNoticeWall();
+        } catch (err) {}
+      }
+    });
+
+    try {
+      onSnapshot(collection(db, 'notifications'), (snap) => {
+        const list = [];
+        snap.forEach(d => {
+          const data = d.data();
+          if (!data || !data.title || LEGACY_IDS.has(d.id) || LEGACY_IDS.has(data.id)) return;
+          list.push({
+            id: d.id,
+            title: data.title,
+            category: data.category || 'Announcement',
+            message: data.message || '',
+            urgent: !!data.urgent,
+            icon: data.icon || '📢',
+            timestamp: data.createdAt ? data.createdAt.toMillis() : (data.timestamp || 0),
+            timeFormatted: data.timeFormatted || ''
+          });
+        });
+        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        notices = list;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notices));
+        renderNoticeWall();
+      });
+    } catch (e) {}
+  </script>
+</body>
+</html>

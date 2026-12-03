@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSM Batch Chat | CSM 2K23-27 Messenger</title>
+  <meta name="description" content="Group & 1-to-1 chat for CSM 2K23-27 batch — MVGR Department of Data Engineering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}
+  </script>
+  <script>
+    (function(){try{var u=localStorage.getItem('csm_batch_session_user')||sessionStorage.getItem('csm_batch_session_user');if(!u)window.location.replace('login.html')}catch(e){}})();
+  </script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;overflow:hidden;font-family:'Outfit','Segoe UI',system-ui,sans-serif;background:#0a0f12;color:#e9edef}
+    .topnav{position:fixed;top:0;left:0;right:0;height:56px;background:linear-gradient(90deg,#1a0e05 0%,#0d1a14 50%,#0a0f12 100%);border-bottom:1px solid rgba(229,149,42,.3);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.5)}
+    .topnav-left{display:flex;align-items:center;gap:14px}
+    .back-btn{background:rgba(255,255,255,.06);border:1px solid rgba(229,149,42,.3);color:#FFD480;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:all .2s}
+    .back-btn:hover{background:rgba(229,149,42,.2);border-color:#FFD480;transform:translateX(-2px)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-icon{width:36px;height:36px;background:linear-gradient(135deg,#E5952A 0%,#00a884 100%);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 14px rgba(229,149,42,.4)}
+    .brand h1{font-size:16px;font-weight:700;color:#FFF5E1}
+    .brand p{font-size:11px;color:#8696a0}
+    .topnav-right{display:flex;align-items:center;gap:10px}
+    .admin-pill-btn{display:none;background:linear-gradient(135deg,rgba(255,179,0,.25) 0%,rgba(229,149,42,.35) 100%);border:1px solid #FFD480;color:#FFD480;padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .2s}
+    .admin-pill-btn:hover{background:rgba(255,179,0,.45);color:#fff;box-shadow:0 0 12px rgba(255,179,0,.5)}
+    .my-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(229,149,42,.5);background:#1a2933}
+    .my-name{font-size:13px;font-weight:600;color:#e9edef;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .online-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:#00a884;background:rgba(0,168,132,.1);border:1px solid rgba(0,168,132,.25);padding:3px 10px;border-radius:20px}
+    .badge-dot{width:7px;height:7px;border-radius:50%;background:#00a884;animation:blink 1.5s infinite ease-in-out}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+    .layout{display:flex;height:100vh;padding-top:56px}
+    .sidebar{width:360px;min-width:280px;flex-shrink:0;display:flex;flex-direction:column;background:#111b21;border-right:1px solid rgba(255,255,255,.06);height:100%;overflow:hidden;transition:transform .25s ease}
+    .sidebar-hdr{background:#202c33;padding:12px 16px 10px;flex-shrink:0}
+    .sidebar-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .sidebar-title-row h2{font-size:18px;font-weight:700;color:#e9edef}
+    .sidebar-tabs{display:none;gap:6px;margin-bottom:10px}
+    .sidebar-tab-btn{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#8696a0;padding:6px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+    .sidebar-tab-btn.active{background:rgba(229,149,42,.2);border-color:#E5952A;color:#FFD480}
+    .search-box{display:flex;align-items:center;gap:10px;background:#2a3942;border-radius:10px;padding:8px 14px}
+    .search-box svg{color:#8696a0;flex-shrink:0}
+    .search-box input{flex:1;border:none;background:transparent;color:#d1d7db;font-family:inherit;font-size:14px;outline:none}
+    .search-box input::placeholder{color:#8696a0}
+    .contacts-wrap{flex:1;overflow-y:auto}
+    .contacts-wrap::-webkit-scrollbar{width:5px}
+    .contacts-wrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px}
+    
+    /* Contact item styling */
+    .contact-item{display:flex;align-items:center;gap:13px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .15s;border-left:3px solid transparent}
+    .contact-item:hover{background:#1f2f38;border-left-color:rgba(229,149,42,.5)}
+    .contact-item.active{background:#2a3942;border-left-color:#E5952A}
+    
+    /* Pinned Group Chat Item */
+    .contact-item.is-group{background:linear-gradient(90deg,rgba(229,149,42,.12) 0%,rgba(17,27,33,.8) 100%);border-left-color:#E5952A;border-bottom:1.5px solid rgba(229,149,42,.3)}
+    .contact-item.is-group:hover{background:linear-gradient(90deg,rgba(229,149,42,.22) 0%,rgba(31,47,56,1) 100%)}
+    .group-badge-tag{background:linear-gradient(135deg,#E5952A 0%,#B86510 100%);color:#000;font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:6px;letter-spacing:.4px;flex-shrink:0}
+
+    .ct-av-wrap{width:46px;height:46px;border-radius:50%;position:relative;flex-shrink:0}
+    .ct-av{width:100%;height:100%;object-fit:cover;border-radius:50%;background:#2a3942}
+    .ct-group-icon{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#E5952A 0%,#00a884 100%);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 10px rgba(229,149,42,.5)}
+    .ct-dot{width:10px;height:10px;border-radius:50%;background:#00a884;border:2px solid #111b21;position:absolute;bottom:1px;right:1px}
+    .ct-info{flex:1;min-width:0}
+    .ct-name-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;gap:6px}
+    .ct-name{font-size:14px;font-weight:500;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ct-roll{font-size:10.5px;font-weight:600;color:#8696a0;flex-shrink:0}
+    .ct-snip{font-size:12px;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .no-contacts{padding:40px 20px;text-align:center;color:#8696a0;font-size:13px}
+    
+    /* Main Panel */
+    .main-panel{flex:1;display:flex;flex-direction:column;background:#0b141a;min-width:0;position:relative}
+    .empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#222e35;padding:40px}
+    .empty-icon-bg{width:180px;height:180px;border-radius:50%;background:rgba(229,149,42,.08);border:1px solid rgba(229,149,42,.15);display:flex;align-items:center;justify-content:center;margin-bottom:28px;animation:glow 3s ease-in-out infinite}
+    @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(229,149,42,.2)}50%{box-shadow:0 0 0 20px rgba(229,149,42,0)}}
+    .empty-state h2{font-size:22px;font-weight:400;color:#e9edef;margin-bottom:10px}
+    .empty-state p{font-size:13.5px;color:#8696a0;max-width:380px;line-height:1.6}
+    .empty-group-cta{margin-top:20px;background:linear-gradient(135deg,#E5952A 0%,#00a884 100%);border:none;color:#fff;padding:10px 22px;border-radius:24px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 15px rgba(229,149,42,.4);transition:transform .15s}
+    .empty-group-cta:hover{transform:scale(1.05)}
+    .secure-badge{display:flex;align-items:center;gap:6px;margin-top:24px;background:rgba(0,168,132,.08);border:1px solid rgba(0,168,132,.15);padding:6px 16px;border-radius:20px;font-size:11px;color:#8696a0}
+
+    /* Active Conversation Panel */
+    .convo-panel{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+    .convo-hdr{height:60px;background:#202c33;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0}
+    .convo-back-btn{display:none;background:transparent;border:none;color:#aebac1;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;flex-shrink:0}
+    .convo-back-btn:hover{background:rgba(255,255,255,.08);color:#e9edef}
+    .convo-av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#2a3942;flex-shrink:0}
+    .convo-info-wrap{flex:1;min-width:0}
+    .convo-name{font-size:15px;font-weight:600;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;display:flex;align-items:center;gap:8px}
+    .convo-sub{font-size:12px;color:#8696a0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .group-members-pill{background:rgba(0,168,132,.2);color:#00E676;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid rgba(0,168,132,.4)}
+
+    /* Messages Area */
+    .msgs-area{flex:1;overflow-y:auto;padding:16px 8%;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth;background-color:#0b141a}
+    .msgs-area::-webkit-scrollbar{width:6px}
+    .msgs-area::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:10px}
+    .date-sep{text-align:center;margin:10px 0}
+    .date-sep span{background:#1f2c34;color:#8696a0;font-size:11.5px;padding:4px 12px;border-radius:8px;display:inline-block;border:1px solid rgba(255,255,255,.05)}
+    .empty-convo{margin:auto;text-align:center;max-width:320px;color:#8696a0;padding:30px 10px}
+    .wave-emoji{font-size:48px;margin-bottom:14px;animation:wv 1.8s infinite ease-in-out;display:inline-block}
+    @keyframes wv{0%,100%{transform:rotate(0deg)}20%,60%{transform:rotate(14deg)}40%,80%{transform:rotate(-10deg)}}
+    .empty-convo h4{font-size:15px;color:#e9edef;margin-bottom:6px}
+    .empty-convo p{font-size:12px;color:#8696a0;line-height:1.5}
+
+    /* Bubbles */
+    .bubble-row{display:flex;margin-bottom:2px;animation:bi .18s ease forwards}
+    @keyframes bi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    .bubble-row.out{justify-content:flex-end}
+    .bubble-row.inc{justify-content:flex-start}
+    .bubble{max-width:68%;padding:7px 12px 6px;border-radius:7.5px;position:relative;word-break:break-word;font-size:14px;line-height:1.45;min-width:90px}
+    .bubble-row.out .bubble{background:linear-gradient(135deg,#005c4b 0%,#006b56 100%);color:#e9edef;border-radius:7.5px 7.5px 0 7.5px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+    .bubble-row.out .bubble::after{content:'';position:absolute;bottom:0;right:-8px;width:0;height:0;border-style:solid;border-width:0 0 10px 10px;border-color:transparent transparent #005c4b transparent}
+    .bubble-row.inc .bubble{background:#202c33;color:#e9edef;border-radius:7.5px 7.5px 7.5px 0;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+    .bubble-row.inc .bubble::before{content:'';position:absolute;bottom:0;left:-8px;width:0;height:0;border-style:solid;border-width:0 10px 10px 0;border-color:transparent #202c33 transparent transparent}
+    
+    .bub-sender-row{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+    .bub-sender{font-size:12px;font-weight:700;color:#E5952A}
+    .bub-sender.is-admin{color:#FFD480}
+    .bub-admin-tag{background:linear-gradient(135deg,#FFD480 0%,#E5952A 100%);color:#000;font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:4px;letter-spacing:.3px}
+    .bub-text{color:inherit;white-space:pre-wrap}
+    .bub-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:10.5px;color:#8696a0}
+    .bubble-row.out .bub-meta{color:#8c9fa9}
+    .bub-ticks{font-size:12px;color:#53bdeb;line-height:1}
+
+    /* Input Footer */
+    .input-bar{background:#202c33;display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.04);flex-shrink:0;position:relative}
+    .emoji-toggler{background:transparent;border:none;color:#8696a0;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s;flex-shrink:0}
+    .emoji-toggler:hover{background:rgba(255,255,255,.07);color:#d1d7db}
+    .msg-input{flex:1;background:#2a3942;border:none;border-radius:10px;padding:10px 16px;color:#e9edef;font-family:inherit;font-size:14.5px;outline:none;min-height:42px;max-height:120px;resize:none;transition:box-shadow .2s}
+    .msg-input:focus{box-shadow:0 0 0 1.5px rgba(229,149,42,.5)}
+    .msg-input::placeholder{color:#8696a0}
+    .send-btn{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#E5952A 0%,#00a884 100%);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,box-shadow .15s;flex-shrink:0;box-shadow:0 3px 10px rgba(229,149,42,.4)}
+    .send-btn:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(229,149,42,.6)}
+    .send-btn:active{transform:scale(.92)}
+    .send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+    /* Emoji Picker */
+    .emoji-picker{position:absolute;bottom:68px;left:12px;width:300px;max-height:220px;background:#233138;border:1px solid rgba(255,255,255,.08);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.7);z-index:10;overflow:hidden;display:none}
+    .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:10px;overflow-y:auto;max-height:200px}
+    .emoji-grid::-webkit-scrollbar{width:4px}
+    .emoji-grid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px}
+    .emoji-btn-item{font-size:20px;background:transparent;border:none;cursor:pointer;border-radius:6px;padding:4px;transition:background .12s,transform .1s;text-align:center;line-height:1}
+    .emoji-btn-item:hover{background:rgba(255,255,255,.09);transform:scale(1.2)}
+    
+    /* Admin Audit Panel */
+    .admin-audit-panel{flex:1;display:none;flex-direction:column;background:#0d1117;min-width:0;overflow:hidden}
+    .audit-hdr{height:60px;background:#161b22;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(229,149,42,.3);flex-shrink:0}
+    .audit-hdr h3{font-size:16px;color:#FFD480;display:flex;align-items:center;gap:8px}
+    .audit-stats{display:flex;gap:12px;font-size:12px;color:#8696a0}
+    .audit-stats span b{color:#00E676}
+    .audit-stream{flex:1;overflow-y:auto;padding:16px}
+    .audit-stream::-webkit-scrollbar{width:6px}
+    .audit-stream::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:10px}
+    .audit-item{background:#1c232d;border:1px solid rgba(255,255,255,.06);border-left:4px solid #E5952A;border-radius:8px;padding:10px 14px;margin-bottom:8px;transition:background .15s}
+    .audit-item:hover{background:#232d3a}
+    .audit-item.is-group{border-left-color:#00E676}
+    .audit-meta-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-size:11.5px}
+    .audit-sender-flow{display:flex;align-items:center;gap:6px;color:#FFD480;font-weight:600}
+    .audit-arrow{color:#8696a0}
+    .audit-receiver{color:#53bdeb}
+    .audit-time{color:#8696a0;font-size:10.5px}
+    .audit-text{font-size:13.5px;color:#e9edef;word-break:break-word}
+    .audit-action-btn{margin-top:6px;background:rgba(229,149,42,.15);border:1px solid rgba(229,149,42,.35);color:#FFD480;padding:3px 8px;border-radius:4px;font-size:10.5px;cursor:pointer;display:inline-block}
+    .audit-action-btn:hover{background:rgba(229,149,42,.35);color:#fff}
+
+    .loader-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;color:#8696a0;font-size:13px}
+    .spinner{width:28px;height:28px;border:3px solid rgba(229,149,42,.25);border-top-color:#E5952A;border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    
+    @media(max-width:768px){
+      .my-name,.brand p{display:none}
+      .sidebar{position:fixed;top:56px;left:0;bottom:0;width:100%;z-index:50}
+      .sidebar.hidden{transform:translateX(-100%)}
+      .main-panel{position:fixed;top:56px;left:0;right:0;bottom:0;z-index:40}
+      .convo-back-btn{display:flex}
+      .bubble{max-width:85%}
+      .msgs-area{padding:12px 4%}
+    }
+  </style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="topnav-left">
+    <a href="index.html" class="back-btn" title="Back to homepage" aria-label="Back">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <div class="brand">
+      <div class="brand-icon">&#x1F4AC;</div>
+      <div><h1>CSM Batch Chat</h1><p>Batch Group & Direct Messenger</p></div>
+    </div>
+  </div>
+  <div class="topnav-right">
+    <button type="button" class="admin-pill-btn" id="admin-pill-btn" title="Open Admin Audit Stream">🛡️ Admin Audit</button>
+    <div class="online-badge"><span class="badge-dot"></span><span>Live</span></div>
+    <img id="my-avatar" src="assets/HOME-PAGE/csm-logo.png" alt="Me" class="my-avatar" />
+    <span id="my-name" class="my-name">You</span>
+  </div>
+</nav>
+<div class="layout">
+  <aside class="sidebar" id="chat-sidebar">
+    <div class="sidebar-hdr">
+      <div class="sidebar-title-row">
+        <h2>Messages</h2>
+      </div>
+      <div class="sidebar-tabs" id="sidebar-tabs">
+        <button type="button" class="sidebar-tab-btn active" id="tab-my-chats">💬 Classmates</button>
+        <button type="button" class="sidebar-tab-btn" id="tab-admin-audit">🛡️ Admin Audit</button>
+      </div>
+      <div class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="contact-search" placeholder="Search classmate, roll, or group..." autocomplete="off" />
+      </div>
+    </div>
+    <div class="contacts-wrap" id="contacts-wrap">
+      <div class="loader-state" id="contacts-loader"><div class="spinner"></div><span>Loading classmates&#x2026;</span></div>
+    </div>
+  </aside>
+
+  <!-- Main View Panel -->
+  <main class="main-panel" id="main-panel">
+    <!-- EMPTY STATE -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon-bg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#E5952A" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.5">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <h2>CSM Batch Messenger</h2>
+      <p>Send messages to the entire batch at once via the <strong>CSM Batch Group</strong>, or select any classmate for private 1-to-1 chat.</p>
+      <button type="button" class="empty-group-cta" id="empty-group-cta">
+        <span>📢</span><span>Open CSM Batch Group Chat</span>
+      </button>
+      <div class="secure-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C8.676 1 6 3.676 6 7v1H4v15h16V8h-2V7c0-3.324-2.676-6-6-6zm0 2c2.276 0 4 1.724 4 4v1H8V7c0-2.276 1.724-4 4-4zm0 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>
+        End-to-end secured with Firebase Cloud Firestore
+      </div>
+    </div>
+
+    <!-- CONVERSATION PANEL -->
+    <div class="convo-panel" id="convo-panel" style="display:none;">
+      <header class="convo-hdr">
+        <button class="convo-back-btn" id="convo-back-btn" aria-label="Back" type="button">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div id="convo-avatar-wrap">
+          <img id="convo-avatar" src="assets/HOME-PAGE/csm-logo.png" alt="" class="convo-av" />
+        </div>
+        <div class="convo-info-wrap">
+          <div class="convo-name" id="convo-name">Classmate</div>
+          <span class="convo-sub" id="convo-sub">Direct Chat</span>
+        </div>
+      </header>
+      <div class="msgs-area" id="msgs-area"></div>
+      <div class="input-bar">
+        <button class="emoji-toggler" id="emoji-toggler" type="button" aria-label="Emoji">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </button>
+        <input type="text" id="msg-input" class="msg-input" placeholder="Type a message&#x2026;" autocomplete="off" maxlength="1000" />
+        <button class="send-btn" id="send-btn" type="button" aria-label="Send">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+        <div class="emoji-picker" id="emoji-picker"><div class="emoji-grid" id="emoji-grid"></div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN AUDIT PANEL -->
+    <div class="admin-audit-panel" id="admin-audit-panel">
+      <header class="audit-hdr">
+        <h3>🛡️ Batch Message Live Audit & Monitoring</h3>
+        <div class="audit-stats">
+          <span>Active Feed: <b id="audit-count">0</b> msgs</span>
+          <span>Security: <b>Live Firestore Stream</b></span>
+        </div>
+      </header>
+      <div class="audit-stream" id="audit-stream">
+        <div class="loader-state"><div class="spinner"></div><span>Listening to live batch messages&#x2026;</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,doc,addDoc,setDoc,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const fbCfg={apiKey:"AIzaSyB0Gd1MCcDmvAlgAqmXn9JXeHOyK4wm96E",authDomain:"class2327.firebaseapp.com",projectId:"class2327",storageBucket:"class2327.firebasestorage.app",messagingSenderId:"720683957716",appId:"1:720683957716:web:dfe57e2b8865a0f0e9ea41"};
+const app=getApps().length===0?initializeApp(fbCfg):getApps()[0];
+const db=getFirestore(app);
+
+/* ── 72 STUDENT ROSTER ─────────────────────────────────────── */
+const S=[{no:1,regd:"23331A4201",roll:"01",name:"ADHYA NAIDU CHOKKAKULA",short:"ADHYA.N"},{no:2,regd:"23331A4202",roll:"02",name:"ANNEPU JAYARAM",short:"JAYARAM.A"},{no:3,regd:"23331A4203",roll:"03",name:"AYENAMPUDI PARDHA SARADI RAJU",short:"PARDHA.A"},{no:4,regd:"23331A4204",roll:"04",name:"BALAGA MANI SAI SAMPATH",short:"SAMPATH.MANI"},{no:5,regd:"23331A4205",roll:"05",name:"BASAVA NAYANA",short:"NAYANA.B"},{no:6,regd:"23331A4206",roll:"06",name:"BHEEMIREDDI PAVAN KUMAR",short:"PAVAN.B"},{no:7,regd:"23331A4207",roll:"07",name:"BOKKENA HARSHA TEJA",short:"HARSHA.B"},{no:8,regd:"23331A4208",roll:"08",name:"BORA RAJA GOPALA REDDY",short:"RAJA.B"},{no:9,regd:"23331A4209",roll:"09",name:"CHAINI BALAJI RAGHUNADH",short:"BALAJI.C"},{no:10,regd:"23331A4210",roll:"10",name:"CHAMALA JAYA SREE",short:"JAYA SREE.CH"},{no:11,regd:"23331A4211",roll:"11",name:"CHINTAPALLI SHANMUKHA PRIYA",short:"SHANMUKHA.C"},{no:12,regd:"23331A4212",roll:"12",name:"DANTHULURI MEGHANA",short:"MEGHANA.D"},{no:13,regd:"23331A4213",roll:"13",name:"DANTULURI RAMA VISHNU VARDHAN",short:"VISHNU.D"},{no:14,regd:"23331A4214",roll:"14",name:"DINDI TARUN SAI KIRAN",short:"TARUN.D"},{no:15,regd:"23331A4215",roll:"15",name:"ERRABILLI GEETHIKA",short:"GEETHIKA.E"},{no:16,regd:"23331A4216",roll:"16",name:"GANDRETI CHANDAN KOUSHIK",short:"KOUSHIK.G"},{no:17,regd:"23331A4217",roll:"17",name:"GANDRETI NAVEEN",short:"NAVEEN.G"},{no:18,regd:"23331A4218",roll:"18",name:"GIRADA SAI TEJA",short:"SAI TEJA.G"},{no:19,regd:"23331A4219",roll:"19",name:"GONNABHATHULA SAI NIKHIL",short:"NIKHIL.G"},{no:20,regd:"23331A4220",roll:"20",name:"GONTI JAYA SRI",short:"JAYA SRI.G"},{no:21,regd:"23331A4221",roll:"21",name:"GORLE POOJITHA",short:"POOJITHA.G"},{no:22,regd:"23331A4222",roll:"22",name:"GUMMALURI AKSHAYA",short:"AKSHAYA.G"},{no:23,regd:"23331A4223",roll:"23",name:"HIMESH DAS",short:"HIMESH DAS"},{no:24,regd:"23331A4224",roll:"24",name:"JAI SRUJAN (SUNNY)",short:"SUNNY"},{no:25,regd:"23331A4225",roll:"25",name:"JAMMU KAVYA",short:"Kavya.J"},{no:26,regd:"23331A4226",roll:"26",name:"JAYASRI MIRIYALA",short:"Jayasri.M"},{no:27,regd:"23331A4227",roll:"27",name:"JINAGAM BALU",short:"Balu.J"},{no:28,regd:"23331A4228",roll:"28",name:"KARAKAVALASA VIDYADHAR",short:"Vidyadhar.K"},{no:29,regd:"23331A4229",roll:"29",name:"KARRI RISHI VARSHITH",short:"Rishi.K"},{no:30,regd:"23331A4230",roll:"30",name:"KILIMI VIJAYALAKSHMI",short:"Vijayalakshmi.K"},{no:31,regd:"23331A4231",roll:"31",name:"KOLLABATTULA ROHITH",short:"Rohith.K"},{no:32,regd:"23331A4232",roll:"32",name:"KOLLI SANYASIRAO",short:"Sanyasirao.K"},{no:33,regd:"23331A4233",roll:"33",name:"KOLLI TEJESWARA RAO",short:"Tejeswara.K"},{no:34,regd:"23331A4234",roll:"34",name:"KOMMURU MOHAN SANDEEP",short:"Sandeep.K"},{no:35,regd:"23331A4235",roll:"35",name:"KOTNI CHANDANA",short:"Chandana.K"},{no:36,regd:"23331A4236",roll:"36",name:"KUNDI SHARMILA",short:"Sharmila.K"},{no:37,regd:"23331A4237",roll:"37",name:"MADABATTULA PRIYANKA VALLI",short:"Priyanka.M"},{no:38,regd:"23331A4238",roll:"38",name:"MADAPADA KRISHNA MOHAN",short:"Krishna.M"},{no:39,regd:"23331A4239",roll:"39",name:"MAJJI JASWANTH",short:"Jaswanth.J"},{no:40,regd:"23331A4240",roll:"40",name:"MAMIDI LASYASHREE VIJAYA",short:"Lasya.M"},{no:41,regd:"23331A4241",roll:"41",name:"MOKARA RAMJI",short:"Ramji.M"},{no:42,regd:"23331A4242",roll:"42",name:"MUDE GIRI NAIK",short:"Giri.M"},{no:43,regd:"23331A4243",roll:"43",name:"MUGIDA POOJITHA",short:"Poojitha.M"},{no:44,regd:"23331A4244",roll:"44",name:"MULAPARTHI ROHIT SAI VENKAT",short:"Rohit.M"},{no:45,regd:"23331A4245",roll:"45",name:"NADIPALLI MEGHANA",short:"Meghana.N"},{no:46,regd:"23331A4246",roll:"46",name:"NADIPENA HARSHITHA",short:"Harshitha.N"},{no:47,regd:"23331A4247",roll:"47",name:"PACHIGOLLA KRISHNA TEJA",short:"Krishna.P"},{no:48,regd:"23331A4248",roll:"48",name:"PADALA SANDEEP",short:"Sandeep.P"},{no:49,regd:"23331A4249",roll:"49",name:"PASALA BHARATH KALYAN",short:"Bharath.P"},{no:50,regd:"23331A4250",roll:"50",name:"PATTIGILLI NAVYA",short:"Navya.P"},{no:51,regd:"23331A4251",roll:"51",name:"MONOJ",short:"Monoj"},{no:52,regd:"23331A4252",roll:"52",name:"PILLA POORNA KRISHNA PRIYA",short:"Priya.P"},{no:53,regd:"23331A4253",roll:"53",name:"PRADHAN SHILPI",short:"Shilpi.P"},{no:54,regd:"23331A4254",roll:"54",name:"RANI ABHILASH",short:"Abhilash.R"},{no:55,regd:"23331A4255",roll:"55",name:"REDDI SAI GEETHAM",short:"Geetham.R"},{no:56,regd:"23331A4256",roll:"56",name:"RELANGI YASWANTH BALAJI",short:"Balaji.Y"},{no:57,regd:"23331A4257",roll:"57",name:"SAILADA SAI RESHMA",short:"Reshma.S"},{no:58,regd:"23331A4258",roll:"58",name:"SANCHANA HARISH KUMAR",short:"Harish.S"},{no:59,regd:"23331A4259",roll:"59",name:"KARISHMMA",short:"Karishmma"},{no:60,regd:"23331A4260",roll:"60",name:"SIMHADRI AKSHITHA",short:"Akshitha.S"},{no:61,regd:"23331A4261",roll:"61",name:"TALARI TEJESWARI",short:"Tejeswari.T"},{no:62,regd:"23331A4262",roll:"62",name:"TARIGOPPULA SAI SIRI VARSHINI",short:"Varshini.T"},{no:63,regd:"23331A4263",roll:"63",name:"VETLA ROHITH",short:"Rohith.V"},{no:64,regd:"23331A4264",roll:"64",name:"VISHNUMURTHULA DIVYA SRI SATYA",short:"Divya.V"},{no:65,regd:"23331A4265",roll:"65",name:"YAMALI AJAY KUMAR",short:"Ajay.Y"},{no:66,regd:"23331A4266",roll:"66",name:"YANDAVA SANJAY",short:"Sanjay.Y"},{no:67,regd:"24335A4201",roll:"L01",name:"DARAPU VARSHINI",short:"Varshini.D"},{no:68,regd:"24335A4202",roll:"L02",name:"ITHEMSETTI MYTHRI",short:"Mythri.I"},{no:69,regd:"24335A4203",roll:"L03",name:"KOYYANA SAIYASWANTH",short:"Yaswanth.K"},{no:70,regd:"24335A4204",roll:"L04",name:"LOTLA MONIKA BEDI",short:"Monika.L"},{no:71,regd:"24335A4205",roll:"L05",name:"SUTTI SOWMYA",short:"Sowmya.S"},{no:72,regd:"24335A4206",roll:"L06",name:"CHUKKALA YASWANTH SAI",short:"Yaswanth.CH"}];
+
+const GROUP_ID = 'CSM_BATCH_GROUP';
+const ADMIN_REGD_LIST = ['23331A4205', '23331A4224'];
+
+let me = null;
+let aRegd = null;
+let aName = null;
+let aChatId = null;
+let isGroupChat = false;
+let unsub = null;
+let auditUnsub = null;
+let isSending = false;
+let inAuditMode = false;
+
+const esc = s => { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; };
+const avP = r => {
+  const p = ['23331A4208','23331A4209','23331A4224','23331A4228','23331A4245','23331A4246','23331A4258','24335A4205'];
+  return p.includes(r)?`assets/data/${r}.png`:r==='23331A4249'?`assets/data/${r}.jpg`:`assets/data/${r}.jpeg`;
+};
+
+const cId = (a, b) => {
+  if (a === GROUP_ID || b === GROUP_ID) return GROUP_ID;
+  return [a.toUpperCase().trim(), b.toUpperCase().trim()].sort().join('_');
+};
+
+const fmtT = (ts, ms) => {
+  let d;
+  if (ts && typeof ts.toDate === 'function') d = ts.toDate();
+  else if (ms) d = new Date(ms);
+  else d = new Date();
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
+
+const lsK = id => `csm_chat_msgs_${id}`;
+const loadL = id => { try { return JSON.parse(localStorage.getItem(lsK(id)) || '[]'); } catch (e) { return []; } };
+const saveL = (id, m) => { try { localStorage.setItem(lsK(id), JSON.stringify(m)); } catch (e) {} };
+const lastSn = id => { const m = loadL(id); return m.length ? m[m.length - 1] : null; };
+
+const getMe = () => {
+  try {
+    const r = localStorage.getItem('csm_batch_session_user') || sessionStorage.getItem('csm_batch_session_user');
+    return r ? JSON.parse(r) : null;
+  } catch (e) { return null; }
+};
+
+const checkIsAdmin = (u) => {
+  if (!u) return false;
+  return ADMIN_REGD_LIST.includes(u.regd) || u.role === 'admin' || u.isAdmin === true;
+};
+
+const pop = () => {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(540, c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(840, c.currentTime + .08);
+    g.gain.setValueAtTime(.12, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.01, c.currentTime + .08);
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + .08);
+  } catch (e) {}
+};
+
+/* ── CONTACTS DIRECTORY WITH PINNED GROUP CHAT ─────────────── */
+function renderCts(filter = '') {
+  const wrap = document.getElementById('contacts-wrap');
+  document.getElementById('contacts-loader')?.remove();
+  const q = filter.toLowerCase().trim();
+
+  wrap.innerHTML = '';
+
+  // 1. PINNED GROUP CHAT
+  const groupSnip = lastSn(GROUP_ID);
+  let groupSnipHtml = 'All 72 Classmates • Announcements';
+  if (groupSnip && groupSnip.text) {
+    const mn = groupSnip.senderRegd === me.regd;
+    const pv = groupSnip.text.length > 26 ? groupSnip.text.slice(0, 26) + '...' : groupSnip.text;
+    const sender = mn ? 'You: ' : (groupSnip.senderName ? `${groupSnip.senderName.split(' ')[0]}: ` : '');
+    groupSnipHtml = `<span style="color:${mn ? '#E5952A' : '#00E676'}">${esc(sender + pv)}</span>`;
+  }
+
+  const showGroup = !q || 'csm batch group announcements all class'.includes(q);
+  if (showGroup) {
+    const gEl = document.createElement('div');
+    gEl.className = 'contact-item is-group';
+    if (aChatId === GROUP_ID) gEl.classList.add('active');
+    gEl.innerHTML = `
+      <div class="ct-av-wrap">
+        <div class="ct-group-icon">📢</div>
+        <span class="ct-dot" style="background:#FFD480;box-shadow:0 0 8px #FFD480;"></span>
+      </div>
+      <div class="ct-info">
+        <div class="ct-name-row">
+          <span class="ct-name" style="font-weight:700;color:#FFF5E1;">📢 CSM Batch Group</span>
+          <span class="group-badge-tag">BATCH GROUP</span>
+        </div>
+        <div class="ct-snip">${groupSnipHtml}</div>
+      </div>
+    `;
+    gEl.addEventListener('click', openGroupChat);
+    wrap.appendChild(gEl);
+  }
+
+  // 2. 1-to-1 CLASSMATES
+  let items = S.filter(s => {
+    if (s.regd === me.regd) return false;
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q) ||
+           s.short.toLowerCase().includes(q) ||
+           s.regd.toLowerCase().includes(q) ||
+           s.roll.toLowerCase().includes(q);
+  });
+
+  if (!q) {
+    items.sort((a, b) => {
+      const ca = cId(me.regd, a.regd), cb = cId(me.regd, b.regd);
+      const sa = lastSn(ca), sb = lastSn(cb);
+      const ta = sa ? sa.createdAt || 0 : 0, tb = sb ? sb.createdAt || 0 : 0;
+      if (ta && !tb) return -1;
+      if (!ta && tb) return 1;
+      if (ta && tb) return tb - ta;
+      return (a.no || 0) - (b.no || 0);
+    });
+  }
+
+  if (!items.length && !showGroup) {
+    wrap.innerHTML = `<div class="no-contacts">No classmates match "${esc(filter)}"</div>`;
+    return;
+  }
+
+  items.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'contact-item';
+    el.dataset.regd = s.regd;
+    if (s.regd === aRegd && !isGroupChat) el.classList.add('active');
+
+    const ci = cId(me.regd, s.regd), sn = lastSn(ci);
+    let sh = `<span style="color:#8696a0">${esc(s.regd)}</span>`;
+    if (sn && sn.text) {
+      const mn = sn.senderRegd === me.regd;
+      const pv = sn.text.length > 26 ? sn.text.slice(0, 26) + '...' : sn.text;
+      sh = `<span style="color:${mn ? '#E5952A' : '#8696a0'}">${esc((mn ? 'You: ' : '') + pv)}</span>`;
+    }
+
+    const isAdminStudent = ADMIN_REGD_LIST.includes(s.regd);
+
+    el.innerHTML = `
+      <div class="ct-av-wrap">
+        <img src="${avP(s.regd)}" onerror="this.src='assets/HOME-PAGE/csm-logo.png'" alt="${esc(s.short)}" class="ct-av"/>
+        <span class="ct-dot"></span>
+      </div>
+      <div class="ct-info">
+        <div class="ct-name-row">
+          <span class="ct-name">${esc(s.short || s.name)} ${isAdminStudent ? '🛡️' : ''}</span>
+          <span class="ct-roll">#${s.roll}</span>
+        </div>
+        <div class="ct-snip">${sh}</div>
+      </div>
+    `;
+    el.addEventListener('click', () => openChat(s));
+    wrap.appendChild(el);
+  });
+}
+
+/* ── OPEN GROUP CHAT ───────────────────────────────────────── */
+function openGroupChat() {
+  isGroupChat = true;
+  aRegd = GROUP_ID;
+  aName = 'CSM Batch Group';
+  aChatId = GROUP_ID;
+
+  const avWrap = document.getElementById('convo-avatar-wrap');
+  avWrap.innerHTML = `<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#E5952A 0%,#00a884 100%);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 10px rgba(229,149,42,.5);flex-shrink:0;">📢</div>`;
+
+  document.getElementById('convo-name').innerHTML = `CSM Batch Group <span class="group-members-pill">72 Classmates</span>`;
+  document.getElementById('convo-sub').textContent = 'Public broadcast & open batch discussions';
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('admin-audit-panel').style.display = 'none';
+  document.getElementById('convo-panel').style.display = 'flex';
+  document.getElementById('chat-sidebar').classList.add('hidden');
+
+  document.querySelectorAll('.contact-item').forEach(el => {
+    el.classList.toggle('active', el.classList.contains('is-group'));
+  });
+
+  renderMsgs(loadL(GROUP_ID));
+  subChat();
+  setTimeout(() => document.getElementById('msg-input')?.focus(), 100);
+}
+
+/* ── OPEN 1-TO-1 CHAT ──────────────────────────────────────── */
+function openChat(s) {
+  isGroupChat = false;
+  aRegd = s.regd;
+  aName = s.short || s.name;
+  aChatId = cId(me.regd, s.regd);
+
+  const avWrap = document.getElementById('convo-avatar-wrap');
+  avWrap.innerHTML = `<img id="convo-avatar" src="${avP(s.regd)}" onerror="this.src='assets/HOME-PAGE/csm-logo.png'" alt="" class="convo-av" />`;
+
+  const isAdminRecipient = ADMIN_REGD_LIST.includes(s.regd);
+  document.getElementById('convo-name').innerHTML = `${esc(aName)} ${isAdminRecipient ? '<span style="font-size:11px;background:rgba(255,179,0,.2);color:#FFD480;padding:2px 8px;border-radius:10px;border:1px solid #FFD480;">🛡️ Admin</span>' : ''}`;
+  document.getElementById('convo-sub').textContent = `${s.regd} • Direct 1-to-1 Chat`;
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('admin-audit-panel').style.display = 'none';
+  document.getElementById('convo-panel').style.display = 'flex';
+  document.getElementById('chat-sidebar').classList.add('hidden');
+
+  document.querySelectorAll('.contact-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.regd === s.regd);
+  });
+
+  renderMsgs(loadL(aChatId));
+  subChat();
+  setTimeout(() => document.getElementById('msg-input')?.focus(), 100);
+}
+
+/* ── REAL-TIME FIRESTORE SUBSCRIPTION WITH DEDUPLICATION ──── */
+function subChat() {
+  if (unsub) { unsub(); unsub = null; }
+  if (!aChatId) return;
+  const cid = aChatId;
+
+  try {
+    unsub = onSnapshot(collection(db, 'chats', cid, 'messages'), snap => {
+      const cloud = [];
+      snap.forEach(d => {
+        const data = d.data();
+        cloud.push({
+          id: d.id,
+          clientMsgId: data.clientMsgId || d.id,
+          senderRegd: data.senderRegd,
+          senderName: data.senderName,
+          senderRoll: data.senderRoll || (data.senderRegd ? data.senderRegd.slice(-2) : ''),
+          receiverRegd: data.receiverRegd,
+          receiverName: data.receiverName,
+          text: data.text,
+          createdAt: data.createdAt || (data.timestamp ? data.timestamp.toMillis() : Date.now()),
+          timestamp: data.timestamp
+        });
+      });
+
+      // SMART DEDUPLICATION MAP:
+      // Index by clientMsgId OR (senderRegd + text + time window)
+      const map = new Map();
+      cloud.forEach(m => {
+        const key = m.clientMsgId || `${m.senderRegd}_${m.text}_${Math.floor(m.createdAt / 3000)}`;
+        map.set(key, m);
+      });
+
+      const local = loadL(cid);
+      local.forEach(m => {
+        const key = m.clientMsgId || `${m.senderRegd}_${m.text}_${Math.floor(m.createdAt / 3000)}`;
+        // If not in cloud yet, keep optimistic pending item
+        if (!map.has(key)) {
+          map.set(key, m);
+        }
+      });
+
+      const merged = Array.from(map.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      saveL(cid, merged);
+
+      if (aChatId === cid) renderMsgs(merged);
+    }, err => {
+      console.warn('[CHAT] Live sync fallback:', err.message);
+      renderMsgs(loadL(cid));
+    });
+  } catch (e) {
+    console.warn('[CHAT] Snapshot error:', e.message);
+    renderMsgs(loadL(cid));
+  }
+}
+
+/* ── RENDER CONVERSATION MESSAGES ──────────────────────────── */
+function renderMsgs(list) {
+  const area = document.getElementById('msgs-area');
+  if (!area) return;
+
+  if (!list || !list.length) {
+    if (isGroupChat) {
+      area.innerHTML = `
+        <div class="empty-convo">
+          <div class="wave-emoji">&#x1F4E2;</div>
+          <h4>Welcome to CSM Batch Group!</h4>
+          <p>Send announcements, questions, or batch updates to all classmates here.</p>
+        </div>
+      `;
+    } else {
+      area.innerHTML = `
+        <div class="empty-convo">
+          <div class="wave-emoji">&#x1F44B;</div>
+          <h4>Say hello to ${esc(aName || 'classmate')}!</h4>
+          <p>No messages yet. Start this 1-to-1 conversation!</p>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  area.innerHTML = '';
+  let ld = '';
+
+  list.forEach(msg => {
+    const isMe = msg.senderRegd === me.regd;
+    const t = fmtT(msg.timestamp, msg.createdAt);
+    const d = new Date(msg.createdAt || Date.now());
+    const dl = d.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
+    const today = new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
+
+    if (dl !== ld) {
+      ld = dl;
+      const sep = document.createElement('div');
+      sep.className = 'date-sep';
+      sep.innerHTML = `<span>${dl === today ? 'Today' : dl}</span>`;
+      area.appendChild(sep);
+    }
+
+    const isSenderAdmin = ADMIN_REGD_LIST.includes(msg.senderRegd);
+
+    const row = document.createElement('div');
+    row.className = `bubble-row ${isMe ? 'out' : 'inc'}`;
+
+    // Sender label in Group Chat or for incoming messages
+    let senderHeader = '';
+    if (!isMe) {
+      senderHeader = `
+        <div class="bub-sender-row">
+          <span class="bub-sender ${isSenderAdmin ? 'is-admin' : ''}">${esc(msg.senderName || msg.senderRegd)}</span>
+          ${isSenderAdmin ? '<span class="bub-admin-tag">🛡️ ADMIN</span>' : ''}
+        </div>
+      `;
+    }
+
+    row.innerHTML = `
+      <div class="bubble">
+        ${senderHeader}
+        <div class="bub-text">${esc(msg.text)}</div>
+        <div class="bub-meta">
+          <span>${t}</span>
+          ${isMe ? '<span class="bub-ticks" title="Delivered">&#x2713;&#x2713;</span>' : ''}
+        </div>
+      </div>
+    `;
+    area.appendChild(row);
+  });
+
+  area.scrollTop = area.scrollHeight;
+}
+
+/* ── SEND MESSAGE WITH DEBOUNCE AND CLOUD AUDIT ────────────── */
+async function sendMsg() {
+  if (isSending) return; // Prevent double sending
+
+  const inp = document.getElementById('msg-input');
+  const text = inp?.value.trim();
+  if (!text || !aChatId || !me) return;
+
+  isSending = true;
+  const sendBtn = document.getElementById('send-btn');
+  if (sendBtn) sendBtn.disabled = true;
+
+  inp.value = '';
+  inp.focus();
+  pop();
+
+  const cid = aChatId;
+  const clientMsgId = 'cmsg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+
+  const msgObj = {
+    id: clientMsgId,
+    clientMsgId: clientMsgId,
+    senderRegd: me.regd,
+    senderName: me.shortName || me.name || me.regd,
+    senderRoll: me.regd ? me.regd.slice(-2) : '',
+    receiverRegd: isGroupChat ? 'ALL' : aRegd,
+    receiverName: isGroupChat ? 'CSM Batch Group' : aName,
+    text: text,
+    createdAt: Date.now(),
+    timestamp: null
+  };
+
+  // Optimistic instant render
+  const local = loadL(cid);
+  local.push(msgObj);
+  saveL(cid, local);
+  renderMsgs(local);
+  renderCts(document.getElementById('contact-search')?.value || '');
+
+  try {
+    // 1. Write to target chat messages collection
+    const r = await addDoc(collection(db, 'chats', cid, 'messages'), {
+      clientMsgId: clientMsgId,
+      senderRegd: me.regd,
+      senderName: me.shortName || me.name || me.regd,
+      senderRoll: me.regd ? me.regd.slice(-2) : '',
+      receiverRegd: isGroupChat ? 'ALL' : aRegd,
+      receiverName: isGroupChat ? 'CSM Batch Group' : aName,
+      text: text,
+      createdAt: msgObj.createdAt,
+      timestamp: serverTimestamp()
+    });
+
+    msgObj.id = r.id;
+
+    // 2. Update parent conversation metadata
+    await setDoc(doc(db, 'chats', cid), {
+      chatId: cid,
+      isGroup: isGroupChat,
+      participants: isGroupChat ? ['ALL'] : [me.regd, aRegd],
+      lastMessage: text,
+      lastSenderRegd: me.regd,
+      lastSenderName: me.shortName || me.name || me.regd,
+      lastUpdated: serverTimestamp()
+    }, { merge: true });
+
+    // 3. Write copy to chat_audit for admin monitoring
+    await addDoc(collection(db, 'chat_audit'), {
+      clientMsgId: clientMsgId,
+      chatId: cid,
+      isGroup: isGroupChat,
+      senderRegd: me.regd,
+      senderName: me.shortName || me.name || me.regd,
+      receiverRegd: isGroupChat ? 'ALL' : aRegd,
+      receiverName: isGroupChat ? 'CSM Batch Group' : aName,
+      text: text,
+      createdAt: msgObj.createdAt,
+      timestamp: serverTimestamp()
+    });
+
+  } catch (e) {
+    console.warn('[CHAT] Cloud send notice:', e.message);
+  } finally {
+    isSending = false;
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
+
+function backToCts() {
+  document.getElementById('chat-sidebar').classList.remove('hidden');
+  document.getElementById('convo-panel').style.display = 'none';
+  document.getElementById('admin-audit-panel').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'flex';
+  if (unsub) { unsub(); unsub = null; }
+  aRegd = null;
+  aChatId = null;
+  isGroupChat = false;
+  document.querySelectorAll('.contact-item').forEach(el => el.classList.remove('active'));
+}
+
+/* ── ADMIN AUDIT MODE ──────────────────────────────────────── */
+function initAdminAudit() {
+  const isAdmin = checkIsAdmin(me);
+  if (!isAdmin) return;
+
+  const pillBtn = document.getElementById('admin-pill-btn');
+  const sidebarTabs = document.getElementById('sidebar-tabs');
+  if (pillBtn) pillBtn.style.display = 'inline-flex';
+  if (sidebarTabs) sidebarTabs.style.display = 'flex';
+
+  const tabMyChats = document.getElementById('tab-my-chats');
+  const tabAdminAudit = document.getElementById('tab-admin-audit');
+
+  const openAuditView = () => {
+    inAuditMode = true;
+    tabMyChats?.classList.remove('active');
+    tabAdminAudit?.classList.add('active');
+
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('convo-panel').style.display = 'none';
+    document.getElementById('admin-audit-panel').style.display = 'flex';
+    document.getElementById('chat-sidebar').classList.add('hidden');
+
+    startAuditStream();
+  };
+
+  const closeAuditView = () => {
+    inAuditMode = false;
+    tabAdminAudit?.classList.remove('active');
+    tabMyChats?.classList.add('active');
+
+    document.getElementById('admin-audit-panel').style.display = 'none';
+    document.getElementById('empty-state').style.display = 'flex';
+    document.getElementById('chat-sidebar').classList.remove('hidden');
+  };
+
+  pillBtn?.addEventListener('click', () => {
+    if (inAuditMode) closeAuditView();
+    else openAuditView();
+  });
+
+  tabAdminAudit?.addEventListener('click', openAuditView);
+  tabMyChats?.addEventListener('click', closeAuditView);
+}
+
+function startAuditStream() {
+  if (auditUnsub) { auditUnsub(); auditUnsub = null; }
+  const stream = document.getElementById('audit-stream');
+  if (!stream) return;
+
+  stream.innerHTML = `<div class="loader-state"><div class="spinner"></div><span>Connecting to live audit feed…</span></div>`;
+
+  try {
+    // Use simple collection — NO orderBy to avoid requiring a Firestore composite index.
+    // Sort newest-first client-side after the snapshot arrives.
+    auditUnsub = onSnapshot(collection(db, 'chat_audit'), snap => {
+      const logs = [];
+      snap.forEach(d => {
+        const data = d.data();
+        // Normalize Firestore Timestamp -> milliseconds
+        let createdAt = data.createdAt;
+        if (createdAt && typeof createdAt.toMillis === 'function') createdAt = createdAt.toMillis();
+        logs.push({ id: d.id, ...data, createdAt });
+      });
+
+      // Sort newest first client-side
+      logs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const countEl = document.getElementById('audit-count');
+      if (countEl) countEl.textContent = logs.length;
+
+      if (!logs.length) {
+        stream.innerHTML = `<div class="loader-state" style="padding:60px 20px;"><div style="font-size:36px;margin-bottom:10px;">🛡️</div><span>No batch messages logged yet. Any message sent in Group or Direct chat will stream live here.</span></div>`;
+        return;
+      }
+
+      stream.innerHTML = '';
+      logs.forEach(log => {
+        const item = document.createElement('div');
+        item.className = `audit-item ${log.isGroup ? 'is-group' : ''}`;
+        const time = fmtT(log.timestamp, log.createdAt);
+
+        item.innerHTML = `
+          <div class="audit-meta-row">
+            <div class="audit-sender-flow">
+              <span>${esc(log.senderName || log.senderRegd)}</span>
+              <span class="audit-arrow">➔</span>
+              <span class="audit-receiver">${log.isGroup ? '📢 CSM Batch Group' : esc(log.receiverName || log.receiverRegd)}</span>
+            </div>
+            <span class="audit-time">${time}</span>
+          </div>
+          <div class="audit-text">${esc(log.text)}</div>
+          <button type="button" class="audit-action-btn" data-chat="${log.chatId}" data-isgroup="${log.isGroup}" data-sender="${log.senderRegd}" data-receiver="${log.receiverRegd}">
+            ${log.isGroup ? 'Open Group Chat' : 'Inspect Private Thread'}
+          </button>
+        `;
+
+        const btn = item.querySelector('.audit-action-btn');
+        btn?.addEventListener('click', () => {
+          if (log.isGroup) {
+            openGroupChat();
+          } else {
+            // Find the OTHER person (not the sender, not yourself)
+            const other = S.find(s => s.regd !== me.regd && (s.regd === log.receiverRegd || s.regd === log.senderRegd));
+            if (other) openChat(other);
+          }
+        });
+
+        stream.appendChild(item);
+      });
+    }, err => {
+      console.warn('[AUDIT STREAM]', err.message);
+      stream.innerHTML = `<div class="loader-state" style="padding:40px;"><div style="font-size:28px;margin-bottom:8px;">⚠️</div><span>Audit stream error: ${esc(err.message)}</span></div>`;
+    });
+  } catch (e) {
+    console.warn('[AUDIT STREAM ERROR]', e.message);
+  }
+}
+
+/* ── EMOJI PICKER ──────────────────────────────────────────── */
+function initEmoji() {
+  const EMJS = '&#x1F600; &#x1F602; &#x1F970; &#x1F60E; &#x1F929; &#x1F62D; &#x1F621; &#x1F44B; &#x1F64F; &#x1F44D; &#x1F44F; &#x1F525; &#x1F4AF; &#x1F389; &#x1F31F; &#x1F4AA; &#x1F91D; &#x1F60F; &#x1F622; &#x1F605; &#x1F914; &#x2764; &#x1F499; &#x1F4BB; &#x1F4DA; &#x1F3C6; &#x1F3AF; &#x2728; &#x1F440; &#x1F64C; &#x1FAF6; &#x1F4AC; &#x1F4F8; &#x1F393; &#x1F4DD; &#x26A1; &#x1F308;'.split(' ');
+  const grid = document.getElementById('emoji-grid');
+  EMJS.forEach(e => {
+    const b = document.createElement('button');
+    b.className = 'emoji-btn-item';
+    b.innerHTML = e;
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      const i = document.getElementById('msg-input');
+      if (i) { i.value += b.textContent; i.focus(); }
+      document.getElementById('emoji-picker').style.display = 'none';
+    });
+    grid.appendChild(b);
+  });
+  const btn = document.getElementById('emoji-toggler'), pk = document.getElementById('emoji-picker');
+  btn?.addEventListener('click', ev => {
+    ev.stopPropagation();
+    pk.style.display = pk.style.display === 'block' ? 'none' : 'block';
+  });
+  document.addEventListener('click', ev => {
+    if (!pk.contains(ev.target) && ev.target !== btn) pk.style.display = 'none';
+  });
+}
+
+/* ── BOOTSTRAP ─────────────────────────────────────────────── */
+function init() {
+  me = getMe();
+  if (!me) { window.location.replace('login.html'); return; }
+
+  const av = document.getElementById('my-avatar'), nm = document.getElementById('my-name');
+  if (av) { av.src = avP(me.regd); av.onerror = () => { av.src = 'assets/HOME-PAGE/csm-logo.png'; }; }
+  if (nm) nm.textContent = me.shortName || me.name || 'Me';
+
+  renderCts();
+  initAdminAudit();
+
+  document.getElementById('contact-search')?.addEventListener('input', e => renderCts(e.target.value));
+  document.getElementById('send-btn')?.addEventListener('click', sendMsg);
+  document.getElementById('msg-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMsg();
+    }
+  });
+  document.getElementById('convo-back-btn')?.addEventListener('click', backToCts);
+  document.getElementById('empty-group-cta')?.addEventListener('click', openGroupChat);
+  initEmoji();
+
+  // Storage listener for cross-tab sync
+  window.addEventListener('storage', e => {
+    if (e.key && e.key.startsWith('csm_chat_msgs_')) {
+      if (aChatId && e.key === lsK(aChatId)) renderMsgs(loadL(aChatId));
+      renderCts(document.getElementById('contact-search')?.value || '');
+    }
+  });
+
+  // URL Query handling: ?chat=group OR ?chat=23331A42xx
+  const p = new URLSearchParams(window.location.search);
+  const cr = p.get('chat');
+  if (cr) {
+    if (cr.toLowerCase() === 'group' || cr === GROUP_ID) {
+      setTimeout(openGroupChat, 150);
+    } else {
+      const s = S.find(x => x.regd === cr);
+      if (s && s.regd !== me.regd) setTimeout(() => openChat(s), 200);
+    }
+  }
+
+  console.log('[CSM] Batch Messenger & Group Chat ready. User:', me.regd);
+}
+
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TEXT HURT — Think it. Hint it. Guess it! | CSM 2K23-27</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="texthurt.css"/>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app":       "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+      }
+    }
+  </script>
+
+  <!-- Auth Guard -->
+  <script>
+    (function(){
+      try {
+        var u = localStorage.getItem('csm_batch_session_user') || sessionStorage.getItem('csm_batch_session_user');
+        if (!u) window.location.replace('login.html');
+      } catch(e){}
+    })();
+  </script>
+</head>
+<body>
+
+<!-- ══ BACK NAV ══ -->
+<a href="index.html" class="th-back-btn">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  Home
+</a>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1 — LOBBY / HOME
+══════════════════════════════════════ -->
+<div class="th-screen" id="screen-home">
+  <div class="th-hero-glow"></div>
+
+  <div class="th-home-card">
+    <!-- Logo -->
+    <div class="th-logo-wrap">
+      <div class="th-logo-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+      </div>
+      <div>
+        <h1 class="th-logo-title">TEXT HURT</h1>
+        <p class="th-logo-tag">Think it. Hint it. Guess it!</p>
+      </div>
+    </div>
+
+    <!-- Player name display -->
+    <div class="th-player-info" id="home-player-info">
+      <span class="th-online-dot"></span>
+      <span id="home-player-name">Loading…</span>
+    </div>
+
+    <!-- Incoming Game Invites -->
+    <div class="th-incoming-invites" id="home-invites-wrap" style="display:none;"></div>
+
+    <!-- Actions -->
+    <div class="th-home-actions">
+      <button class="th-btn-primary" id="btn-create-room">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        Create Room
+      </button>
+
+      <div class="th-divider"><span>or</span></div>
+
+      <div class="th-join-row">
+        <input type="text" class="th-input" id="join-room-code" placeholder="Enter Room Code" maxlength="6" autocomplete="off" spellcheck="false"/>
+        <button class="th-btn-secondary" id="btn-join-room">Join</button>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div class="th-how-card">
+      <div class="th-how-title">How to Play</div>
+      <div class="th-how-steps">
+        <div class="th-how-step"><span class="th-step-num">1</span><span>Host creates a room &amp; shares the code with friends</span></div>
+        <div class="th-how-step"><span class="th-step-num">2</span><span>The hint giver secretly types the word/phrase</span></div>
+        <div class="th-how-step"><span class="th-step-num">3</span><span>Give hints in chat — first to guess right scores a point!</span></div>
+        <div class="th-how-step"><span class="th-step-num">4</span><span>Turn passes to next player — highest score wins 🏆</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2 — WAITING ROOM
+══════════════════════════════════════ -->
+<div class="th-screen hidden" id="screen-lobby">
+  <div class="th-hero-glow"></div>
+  <div class="th-lobby-card">
+
+    <div class="th-lobby-header">
+      <div>
+        <h2 class="th-lobby-title">Waiting Room</h2>
+        <p class="th-lobby-sub">Share the code with your friends!</p>
+      </div>
+      <div class="th-room-code-wrap">
+        <span class="th-room-code-label">Room Code</span>
+        <div class="th-room-code" id="lobby-room-code">------</div>
+        <button class="th-copy-btn" id="btn-copy-code" title="Copy code">📋 Copy</button>
+      </div>
+    </div>
+
+    <div class="th-players-section">
+      <div class="th-section-label">Players <span id="lobby-player-count">0</span>/8</div>
+      <div class="th-players-grid" id="lobby-players-grid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Add player by classmate regd -->
+    <div class="th-invite-row">
+      <input type="text" class="th-input" id="invite-regd-input" placeholder="Classmate Reg No. (e.g. 23331A4201)" maxlength="12" autocomplete="off"/>
+      <button class="th-btn-secondary" id="btn-invite-player">+ Invite</button>
+    </div>
+    <div class="th-invite-status" id="invite-status"></div>
+
+    <div id="lobby-host-controls" style="display:none;">
+      <button class="th-btn-primary full-width" id="btn-start-game">
+        🎮 Start Game
+      </button>
+      <p class="th-start-note" id="lobby-start-note">Need at least 2 players to start</p>
+    </div>
+
+    <div id="lobby-guest-msg" class="th-guest-msg">
+      ⏳ Waiting for the host to start the game…
+    </div>
+
+    <button class="th-btn-ghost" id="btn-leave-lobby">Leave Room</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3 — GAME
+══════════════════════════════════════ -->
+<div class="th-screen hidden" id="screen-game">
+  <div class="th-game-layout">
+
+    <!-- LEFT: Scoreboard -->
+    <aside class="th-sidebar">
+      <div class="th-sidebar-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+        Scoreboard
+      </div>
+      <div class="th-score-list" id="game-score-list"></div>
+      <div class="th-room-mini">Room: <strong id="game-room-code-mini"></strong></div>
+      <button class="th-btn-ghost small" id="btn-end-game-host" style="display:none;margin-top:12px;">🏁 End Game</button>
+    </aside>
+
+    <!-- RIGHT: Game area -->
+    <main class="th-main">
+
+      <!-- Round info bar -->
+      <div class="th-round-bar">
+        <div class="th-round-info">
+          <span class="th-round-label">Round <span id="game-round-num">1</span></span>
+          <span class="th-hintgiver-name">Hint Giver: <strong id="game-hintgiver-name">—</strong></span>
+        </div>
+        <div class="th-round-timer" id="game-timer">—</div>
+      </div>
+
+      <!-- Role banner -->
+      <div class="th-role-banner" id="role-banner-hintgiver" style="display:none;">
+        <div class="th-role-icon">🤫</div>
+        <div>
+          <div class="th-role-title">YOU ARE THE HINT GIVER</div>
+          <div class="th-role-sub">Type the secret word below, then send hints in chat!</div>
+        </div>
+      </div>
+      <div class="th-role-banner guesser" id="role-banner-guesser" style="display:none;">
+        <div class="th-role-icon">🔍</div>
+        <div>
+          <div class="th-role-title">GUESS THE WORD!</div>
+          <div class="th-role-sub">Read the hints and type your guess in chat</div>
+        </div>
+      </div>
+
+      <!-- Secret word input (hint giver only) -->
+      <div class="th-secret-wrap" id="secret-word-wrap" style="display:none;">
+        <div class="th-secret-label">🤫 Your Secret Word / Phrase (hidden from others)</div>
+        <div class="th-secret-row">
+          <input type="text" class="th-input secret" id="secret-word-input" placeholder="Enter secret word or phrase…" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false"/>
+          <button class="th-btn-primary" id="btn-set-secret">Lock it in ✓</button>
+        </div>
+        <div class="th-secret-status" id="secret-status"></div>
+      </div>
+
+      <!-- Secret locked banner -->
+      <div class="th-secret-locked" id="secret-locked-banner" style="display:none;">
+        🔒 Secret word locked! Now give hints in chat without saying the word.
+        <span class="th-locked-word" id="locked-word-display"></span>
+      </div>
+
+      <!-- Round winner flash -->
+      <div class="th-round-winner" id="round-winner-flash" style="display:none;"></div>
+
+      <!-- Chat / hint area -->
+      <div class="th-chat-wrap">
+        <div class="th-chat-stream" id="game-chat-stream">
+          <div class="th-chat-system">Game starting… good luck! 🎮</div>
+        </div>
+        <div class="th-chat-input-row">
+          <input type="text" class="th-input chat" id="game-chat-input" placeholder="Type a hint or guess and press Enter…" maxlength="120" autocomplete="off"/>
+          <button class="th-btn-send" id="btn-send-chat" aria-label="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 4 — FINAL SCOREBOARD
+══════════════════════════════════════ -->
+<div class="th-screen hidden" id="screen-end">
+  <div class="th-hero-glow"></div>
+  <div class="th-end-card">
+    <div class="th-end-trophy">🏆</div>
+    <h2 class="th-end-title">Game Over!</h2>
+    <p class="th-end-sub">Here's how everyone did</p>
+
+    <div class="th-final-scores" id="final-scores-list"></div>
+
+    <div class="th-end-actions">
+      <button class="th-btn-primary" id="btn-play-again">Play Again</button>
+      <a href="index.html" class="th-btn-ghost">Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<script src="accounts.js"></script>
+<script type="module" src="texthurt.js"></script>
+</body>
+</html>
